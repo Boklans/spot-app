@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { AnatomyPreview } from '@/components/progress/AnatomyPreview';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { SlidingSegmentedControl } from '@/components/ui/SlidingSegmentedControl';
@@ -260,7 +261,7 @@ export function ExerciseDetailModal({
             {/* 1. Compact Split Hero Visual: 3D Exercise Render + Target Anatomy (P2-08) */}
             <View style={styles.heroRow}>
               <View style={styles.heroImageCard}>
-                <Image
+                <SpotImage
                   source={getExerciseImage(exerciseName, customImageUri)}
                   style={styles.heroImage}
                   resizeMode="cover"

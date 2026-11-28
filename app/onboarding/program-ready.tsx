@@ -3,7 +3,6 @@ import { router, useFocusEffect } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -11,6 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useThemeColors, type ThemeColors } from '@/constants/colors';
 import { WorkoutEditorModal } from '@/components/program/WorkoutEditorModal';
@@ -679,7 +679,7 @@ export default function ProgramReady() {
                       return (
                         <View key={ex.id || `${ex.name}-${exIdx}`} style={styles.exerciseDetailCard}>
                           <View style={styles.exerciseDetailThumbWrap}>
-                            <Image
+                            <SpotImage
                               source={getExerciseImage(ex.name)}
                               style={styles.exerciseDetailThumb}
                               resizeMode="cover"

@@ -3,7 +3,6 @@ import * as ImagePicker from 'expo-image-picker';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -14,6 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useThemeColors, type ThemeColors } from '@/constants/colors';
 import { hapticImpact, hapticLight, hapticSuccess } from '@/lib/haptics';
@@ -248,7 +248,7 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
                   ]}
                 >
                   {customAvatarUri ? (
-                    <Image
+                    <SpotImage
                       source={{ uri: customAvatarUri }}
                       style={styles.currentAvatarImage}
                       resizeMode="cover"

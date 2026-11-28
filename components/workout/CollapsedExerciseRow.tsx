@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { Ionicons } from '@expo/vector-icons';
 import { cardElevation, useThemeColors, type ThemeColors } from '@/constants/colors';
 import { radii } from '@/constants/radii';
@@ -53,7 +54,7 @@ export function CollapsedExerciseRow({
       </Text>
 
       <View style={styles.thumbWrap}>
-        <Image
+        <SpotImage
           source={getExerciseImage(exercise.name, exercise.customImageUri)}
           style={styles.thumbImg}
           resizeMode="cover"

@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
-  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -13,6 +12,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { useThemeColors, type ThemeColors } from '@/constants/colors';
@@ -420,7 +420,7 @@ export default function Complete() {
                 style={[styles.prRow, index < prs.length - 1 && styles.prRowBorder]}
               >
                 <View style={styles.prThumbWrap}>
-                  <Image
+                  <SpotImage
                     source={getExerciseImage(record.exerciseName)}
                     style={styles.prThumb}
                     resizeMode="cover"
@@ -497,7 +497,7 @@ export default function Complete() {
                   {/* Top Row: Exercise Name + Progress Badge */}
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <View style={styles.prThumbWrap}>
-                      <Image
+                      <SpotImage
                         source={getExerciseImage(item.name, item.customImageUri)}
                         style={styles.prThumb}
                         resizeMode="cover"

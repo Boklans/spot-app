@@ -3,7 +3,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -14,6 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { AnatomyPreview } from '@/components/progress/AnatomyPreview';
@@ -474,7 +474,7 @@ export default function WorkoutPreview() {
                   ]}
                 >
                   <View style={styles.exerciseThumbWrap}>
-                    <Image
+                    <SpotImage
                       source={getExerciseImage(exercise.name, exercise.customImageUri)}
                       style={styles.exerciseThumb}
                       resizeMode="cover"
@@ -623,7 +623,7 @@ export default function WorkoutPreview() {
                       onPress={() => handleSelectAlternative(alt)}
                     >
                       <View style={styles.altThumbWrap}>
-                        <Image
+                        <SpotImage
                           source={getExerciseImage(alt.name)}
                           style={styles.altThumb}
                           resizeMode="cover"
@@ -680,7 +680,7 @@ export default function WorkoutPreview() {
                   }}
                   style={styles.configThumbWrap}
                 >
-                  <Image
+                  <SpotImage
                     source={getExerciseImage(configExercise.name, configExercise.customImageUri)}
                     style={styles.configThumb}
                     resizeMode="cover"

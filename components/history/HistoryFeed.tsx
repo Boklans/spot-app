@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import {
   FlatList,
-  Image,
   Pressable,
   SectionList,
   StyleSheet,
@@ -11,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { Card } from '@/components/ui/Card';
 import { useThemeColors, type ThemeColors } from '@/constants/colors';
 import { radii } from '@/constants/radii';
@@ -394,7 +394,7 @@ export function HistoryFeed({
             <Card style={styles.compareCard}>
               <View style={styles.compareTopRow}>
                 <View style={styles.compareThumbWrap}>
-                  <Image
+                  <SpotImage
                     source={getExerciseImage(item.displayName)}
                     style={styles.compareThumb}
                     resizeMode="cover"

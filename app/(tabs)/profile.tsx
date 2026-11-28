@@ -6,7 +6,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Linking,
   Pressable,
   ScrollView,
@@ -14,6 +13,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthModal } from '@/components/auth/AuthModal';
 import { BetaAccessModal } from '@/components/profile/BetaAccessModal';
@@ -481,7 +481,7 @@ export default function Profile() {
               <View style={styles.avatarWrap}>
                 <View style={[styles.avatar, { backgroundColor: currentBeast.color }]}>
                   {profile.customAvatarUri ? (
-                    <Image
+                    <SpotImage
                       source={{ uri: profile.customAvatarUri }}
                       style={styles.avatarImage}
                       resizeMode="cover"

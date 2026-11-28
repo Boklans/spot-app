@@ -1,5 +1,6 @@
 import React, { useMemo, useRef } from 'react';
-import { Animated, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { Ionicons } from '@expo/vector-icons';
 import { cardElevation, useThemeColors, type ThemeColors } from '@/constants/colors';
 import { radii } from '@/constants/radii';
@@ -147,7 +148,7 @@ export function ActiveExerciseCard({
           }}
           style={styles.thumbWrap}
         >
-          <Image
+          <SpotImage
             source={getExerciseImage(exercise.name, exercise.customImageUri)}
             style={styles.thumbImg}
             resizeMode="cover"

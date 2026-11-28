@@ -6,7 +6,6 @@ import {
   Animated,
   Dimensions,
   Easing,
-  Image,
   Platform,
   Pressable,
   StatusBar,
@@ -14,6 +13,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useThemeColors, type ThemeColors } from '@/constants/colors';
 import { fonts } from '@/constants/typography';
@@ -221,7 +221,7 @@ export default function Welcome() {
           },
         ]}
       >
-        <Image
+        <SpotImage
           source={require('@/assets/welcome_hero.jpg')}
           style={styles.heroImage}
           resizeMode="cover"

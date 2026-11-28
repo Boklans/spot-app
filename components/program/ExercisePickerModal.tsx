@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   FlatList,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { useThemeColors, type ThemeColors } from '@/constants/colors';
@@ -400,7 +400,7 @@ export function ExercisePickerModal({
                 style={({ pressed }) => [styles.rowSelectZone, pressed && { opacity: 0.78 }]}
               >
                 <View style={styles.thumbWrap}>
-                  <Image
+                  <SpotImage
                     source={getExerciseImage(item.name, item.customImageUri)}
                     style={styles.thumbImg}
                     resizeMode="cover"

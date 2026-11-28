@@ -220,6 +220,9 @@ const builtInMocks = {
     notificationAsync: async () => {},
     selectionAsync: async () => {},
   },
+  'expo-image': {
+    Image: () => null,
+  },
   'expo-notifications': expoNotificationsMock,
   'expo-router': {
     router: {

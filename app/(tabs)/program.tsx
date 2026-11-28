@@ -3,13 +3,13 @@ import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { cardElevation, useThemeColors, type ThemeColors } from '@/constants/colors';
 import { radii } from '@/constants/radii';
@@ -353,7 +353,7 @@ export default function Program() {
                     <View key={`${exercise.name}-${exIndex}`} style={styles.exerciseRow}>
                       <View style={styles.exerciseRowLeft}>
                         <View style={styles.exerciseThumbMini}>
-                          <Image
+                          <SpotImage
                             source={getExerciseImage(exercise.name, (exercise as any).customImageUri)}
                             style={styles.exerciseThumb}
                             resizeMode="cover"

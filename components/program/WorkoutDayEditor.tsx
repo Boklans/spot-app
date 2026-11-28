@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Image,
   LayoutAnimation,
   Platform,
   Pressable,
@@ -9,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { Ionicons } from '@expo/vector-icons';
 import { ExerciseDetailModal } from '@/components/program/ExerciseDetailModal';
 import { cardElevation, useThemeColors, type ThemeColors } from '@/constants/colors';
@@ -175,7 +175,7 @@ export function WorkoutDayEditor({
                     }}
                     style={styles.thumbWrap}
                   >
-                    <Image
+                    <SpotImage
                       source={getExerciseImage(ex.name, ex.customImageUri)}
                       style={styles.thumbImg}
                       resizeMode="cover"

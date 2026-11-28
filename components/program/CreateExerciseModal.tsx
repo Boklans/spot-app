@@ -1,7 +1,6 @@
 import React, { useMemo,  useState } from 'react';
 import {
   Alert,
-  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -12,6 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SpotImage } from '@/components/ui/SpotImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -211,7 +211,7 @@ export function CreateExerciseModal({
               >
                 {imageUri ? (
                   <View style={styles.imagePreviewWrap}>
-                    <Image source={{ uri: imageUri }} style={styles.imagePreview} resizeMode="cover" />
+                    <SpotImage source={{ uri: imageUri }} style={styles.imagePreview} resizeMode="cover" />
                     <View style={styles.imageBadge}>
                       <Ionicons name="camera" size={14} color="#0B0D0F" />
                       <Text style={styles.imageBadgeText}>
