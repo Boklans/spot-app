@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RestTimerCountdown } from '@/components/workout/WorkoutTimers';
 import { cardElevation, useThemeColors, type ThemeColors } from '@/constants/colors';
 import { radii } from '@/constants/radii';
@@ -29,6 +30,7 @@ export function RestCockpitDock({
 }: RestCockpitDockProps) {
   const colors = useThemeColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const [trackWidth, setTrackWidth] = useState(0);
   const progressAnim = useRef(new Animated.Value(0)).current;
@@ -66,7 +68,7 @@ export function RestCockpitDock({
   });
 
   return (
-    <View style={styles.dockWrap}>
+    <View style={[styles.dockWrap, { paddingBottom: Math.max(10, insets.bottom + 6) }]}>
       <View style={styles.dockCard}>
         <View style={styles.topRow}>
           <View style={styles.leftMeta}>

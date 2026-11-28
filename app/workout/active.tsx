@@ -14,7 +14,7 @@ import {
   UIManager,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ExerciseDetailModal } from '@/components/program/ExerciseDetailModal';
 import { ExercisePickerModal } from '@/components/program/ExercisePickerModal';
 import { Button } from '@/components/ui/Button';
@@ -74,6 +74,7 @@ export default function Active() {
   const skipRest = useWorkoutSessionStore((state) => state.skipRest);
   const addWarmupSets = useWorkoutSessionStore((state) => state.addWarmupSets);
   const discardSession = useWorkoutSessionStore((state) => state.discardSession);
+  const insets = useSafeAreaInsets();
 
   const [finishing, setFinishing] = useState(false);
   const [submittingSet, setSubmittingSet] = useState(false);
@@ -609,7 +610,7 @@ export default function Active() {
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       {/* 1. Top Telemetry Bar (Zero 1Hz Re-Renders on Active!) */}
       <View style={styles.topBar}>
         <Pressable
@@ -656,7 +657,7 @@ export default function Active() {
         style={styles.sheetScroll}
         contentContainerStyle={[
           styles.scrollContent,
-          isResting && { paddingBottom: 32 },
+          { paddingBottom: isResting ? 28 : Math.max(36, insets.bottom + 24) },
         ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -784,7 +785,7 @@ export default function Active() {
           }}
         />
       ) : remainingWorkingSets === 0 && progress.completedSets > 0 ? (
-        <View style={styles.finishDock}>
+        <View style={[styles.finishDock, { paddingBottom: Math.max(14, insets.bottom + 8) }]}>
           <Button loading={finishing} onPress={handleFinishSessionNow}>
             {t('finishWorkout')}
           </Button>
