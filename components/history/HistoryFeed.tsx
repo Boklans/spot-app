@@ -20,7 +20,7 @@ import { toLocalDateKey } from '@/lib/dateUtils';
 import { resolveCanonicalExerciseId } from '@/lib/exercises';
 import { getExerciseImage } from '@/lib/exerciseImages';
 import { hapticLight } from '@/lib/haptics';
-import { useI18n } from '@/lib/i18n';
+import { formatExercisesCount, pluralUk, useI18n } from '@/lib/i18n';
 import { useWeightUnit } from '@/lib/weightUtils';
 import { useExerciseNotesStore } from '@/store/exerciseNotesStore';
 import { useWorkoutHistoryStore } from '@/store/workoutHistoryStore';
@@ -239,7 +239,7 @@ export function HistoryFeed({
               <Ionicons
                 name="calendar-outline"
                 size={14}
-                color={viewMode === 'log' ? colors.activeChipText : colors.secondary}
+                color={viewMode === 'log' ? colors.primaryText : colors.secondary}
               />
               <Text
                 style={[styles.modeTabText, viewMode === 'log' && styles.modeTabTextActive]}
@@ -259,7 +259,7 @@ export function HistoryFeed({
               <Ionicons
                 name="git-compare-outline"
                 size={14}
-                color={viewMode === 'compare' ? colors.activeChipText : colors.secondary}
+                color={viewMode === 'compare' ? colors.primaryText : colors.secondary}
               />
               <Text
                 style={[
@@ -591,14 +591,21 @@ export function HistoryFeed({
                 ⏱ {Math.max(1, Math.round(workout.durationSeconds / 60))} {t('min')}
               </Text>
               <Text style={styles.metaText}>
-                · {workout.exercises.length} {t('exercises').toLowerCase()}
+                · {formatExercisesCount(workout.exercises.length, language)}
               </Text>
               <Text style={styles.metaText}>
                 ·{' '}
                 {workout.isPartial && workout.plannedSets
-                  ? `${workout.totalSets}/${workout.plannedSets}`
-                  : workout.totalSets}{' '}
-                {t('sets').toLowerCase()}
+                  ? `${workout.totalSets}/${workout.plannedSets} ${
+                      isUk
+                        ? pluralUk(workout.plannedSets, 'сет', 'сети', 'сетів')
+                        : workout.plannedSets === 1
+                          ? 'set'
+                          : 'sets'
+                    }`
+                  : isUk
+                    ? `${workout.totalSets} ${pluralUk(workout.totalSets, 'сет', 'сети', 'сетів')}`
+                    : `${workout.totalSets} ${workout.totalSets === 1 ? 'set' : 'sets'}`}
               </Text>
             </View>
           </Card>
@@ -669,7 +676,9 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: radii.sm,
     },
     modeTabActive: {
-      backgroundColor: colors.activeChipBg,
+      backgroundColor: colors.isDark ? colors.elevated : colors.background,
+      borderWidth: 1,
+      borderColor: colors.border,
     },
     modeTabText: {
       fontFamily: fonts.semiBold,
@@ -679,7 +688,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     modeTabTextActive: {
       fontFamily: fonts.bold,
-      color: colors.activeChipText,
+      color: colors.text,
     },
     searchBar: {
       flexDirection: 'row',

@@ -278,14 +278,14 @@ export function FloatingWorkoutBar() {
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     outerWrap: {
-      paddingHorizontal: 10,
-      paddingBottom: 6,
+      paddingHorizontal: 16,
+      paddingBottom: 4,
       paddingTop: 2,
       backgroundColor: 'transparent',
     },
     container: {
       backgroundColor: colors.isDark ? '#14181F' : '#FFFFFF',
-      borderRadius: 14,
+      borderRadius: 18,
       borderWidth: 1,
       borderColor: colors.accentLine,
       overflow: 'hidden',

@@ -311,55 +311,64 @@ export const useUserProfileStore = create<UserProfileState>((set, get) => ({
         baselineLifts: updated.baselineLifts,
       };
       await AsyncStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify(nextOnboarding));
-      const { syncOnboardingCacheFromRaw } = await import('./workoutStore');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { syncOnboardingCacheFromRaw } = require('./workoutStore');
       syncOnboardingCacheFromRaw(nextOnboarding);
     } catch {
       // Continue
     }
 
     if (updates.weightKg !== undefined && updates.weightKg > 0) {
-      import('./bodyWeightStore')
-        .then(({ useBodyWeightStore }) => useBodyWeightStore.getState().syncBaselineWeight(updates.weightKg!))
-        .catch(() => undefined);
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { useBodyWeightStore } = require('./bodyWeightStore');
+        void Promise.resolve(useBodyWeightStore.getState().syncBaselineWeight(updates.weightKg!)).catch(() => undefined);
+      } catch {
+        // Ignore
+      }
     }
 
     if (updates.defaultRestSeconds !== undefined) {
-      import('./workoutSessionStore')
-        .then(({ useWorkoutSessionStore }) => {
-          const store = useWorkoutSessionStore.getState();
-          if (store.session) {
-            const nextSec = updates.defaultRestSeconds!;
-            const updatedExercises = store.session.exercises.map((ex) =>
-              ex.isCustomRest ? ex : { ...ex, restSeconds: nextSec }
-            );
-            useWorkoutSessionStore.setState({
-              session: { ...store.session, exercises: updatedExercises },
-            });
-          }
-        })
-        .catch(() => undefined);
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { useWorkoutSessionStore } = require('./workoutSessionStore');
+        const store = useWorkoutSessionStore.getState();
+        if (store.session) {
+          const nextSec = updates.defaultRestSeconds!;
+          const updatedExercises = store.session.exercises.map((ex: any) =>
+            ex.isCustomRest ? ex : { ...ex, restSeconds: nextSec }
+          );
+          useWorkoutSessionStore.setState({
+            session: { ...store.session, exercises: updatedExercises },
+          });
+        }
+      } catch {
+        // Ignore
+      }
 
-      import('./programStore')
-        .then(async ({ useProgramStore, USER_PROGRAM_STORAGE_KEY, CUSTOM_PROGRAM_STORAGE_KEY }) => {
-          const progStore = useProgramStore.getState();
-          if (progStore.program) {
-            const nextSec = updates.defaultRestSeconds!;
-            const updatedWorkouts = progStore.program.workouts.map((w) => ({
-              ...w,
-              defaultRestSeconds: nextSec,
-              exercises: w.exercises.map((ex) =>
-                (ex as any).isCustomRest ? ex : { ...ex, restSeconds: nextSec }
-              ),
-            }));
-            const nextProgram = { ...progStore.program, defaultRestSeconds: nextSec, workouts: updatedWorkouts };
-            useProgramStore.setState({ program: nextProgram });
-            await AsyncStorage.setItem(USER_PROGRAM_STORAGE_KEY, JSON.stringify(nextProgram)).catch(() => undefined);
-            if (nextProgram.splitType === 'custom') {
-              await AsyncStorage.setItem(CUSTOM_PROGRAM_STORAGE_KEY, JSON.stringify(nextProgram)).catch(() => undefined);
-            }
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { useProgramStore, USER_PROGRAM_STORAGE_KEY, CUSTOM_PROGRAM_STORAGE_KEY } = require('./programStore');
+        const progStore = useProgramStore.getState();
+        if (progStore.program) {
+          const nextSec = updates.defaultRestSeconds!;
+          const updatedWorkouts = progStore.program.workouts.map((w: any) => ({
+            ...w,
+            defaultRestSeconds: nextSec,
+            exercises: w.exercises.map((ex: any) =>
+              ex.isCustomRest ? ex : { ...ex, restSeconds: nextSec }
+            ),
+          }));
+          const nextProgram = { ...progStore.program, defaultRestSeconds: nextSec, workouts: updatedWorkouts };
+          useProgramStore.setState({ program: nextProgram });
+          void AsyncStorage.setItem(USER_PROGRAM_STORAGE_KEY, JSON.stringify(nextProgram)).catch(() => undefined);
+          if (nextProgram.splitType === 'custom') {
+            void AsyncStorage.setItem(CUSTOM_PROGRAM_STORAGE_KEY, JSON.stringify(nextProgram)).catch(() => undefined);
           }
-        })
-        .catch(() => undefined);
+        }
+      } catch {
+        // Ignore
+      }
     }
 
     if (
@@ -368,9 +377,13 @@ export const useUserProfileStore = create<UserProfileState>((set, get) => ({
       updates.language !== undefined ||
       updates.workoutsPerWeek !== undefined
     ) {
-      import('@/lib/notificationService')
-        .then(({ scheduleWorkoutDayReminders }) => scheduleWorkoutDayReminders())
-        .catch(() => undefined);
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { scheduleWorkoutDayReminders } = require('@/lib/notificationService');
+        void Promise.resolve(scheduleWorkoutDayReminders()).catch(() => undefined);
+      } catch {
+        // Ignore
+      }
     }
   },
 
@@ -378,14 +391,19 @@ export const useUserProfileStore = create<UserProfileState>((set, get) => ({
     set({ profile: DEFAULT_USER_PROFILE });
     try {
       await AsyncStorage.setItem(USER_PROFILE_STORAGE_KEY, JSON.stringify(DEFAULT_USER_PROFILE));
-      const { clearOnboardingCache } = await import('./workoutStore');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { clearOnboardingCache } = require('./workoutStore');
       clearOnboardingCache();
     } catch {
       // Continue
     }
 
-    import('@/lib/notificationService')
-      .then(({ cancelAllWorkoutReminders }) => cancelAllWorkoutReminders())
-      .catch(() => undefined);
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { cancelAllWorkoutReminders } = require('@/lib/notificationService');
+      void Promise.resolve(cancelAllWorkoutReminders()).catch(() => undefined);
+    } catch {
+      // Ignore
+    }
   },
 }));

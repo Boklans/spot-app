@@ -279,18 +279,24 @@ export const useWorkoutHistoryStore = create<WorkoutHistoryState>((set, get) => 
       set({ workouts: next, hydrated: true, error: null });
 
       // Clear any matching completed live-session card so deleted workout doesn't linger on Home
-      await import('@/store/workoutSessionStore')
-        .then(({ useWorkoutSessionStore }) => {
-          const live = useWorkoutSessionStore.getState().session;
-          if (live && live.completed && live.id === id) {
-            useWorkoutSessionStore.getState().clearSession();
-          }
-        })
-        .catch(() => undefined);
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { useWorkoutSessionStore } = require('@/store/workoutSessionStore');
+        const live = useWorkoutSessionStore.getState().session;
+        if (live && live.completed && live.id === id) {
+          useWorkoutSessionStore.getState().clearSession();
+        }
+      } catch {
+        // Ignore
+      }
 
-      await import('@/lib/cloudSync')
-        .then(({ recordDeletedWorkout }) => recordDeletedWorkout(id))
-        .catch(() => undefined);
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { recordDeletedWorkout } = require('@/lib/cloudSync');
+        await Promise.resolve(recordDeletedWorkout(id)).catch(() => undefined);
+      } catch {
+        // Ignore
+      }
       return true;
     } catch {
       set({ error: 'Workout could not be deleted.' });
@@ -346,9 +352,13 @@ export const useWorkoutHistoryStore = create<WorkoutHistoryState>((set, get) => 
     try {
       await persistShardedWorkouts(next);
       set({ workouts: next, hydrated: true, error: null });
-      await import('@/lib/cloudSync')
-        .then(({ syncCompletedWorkout }) => syncCompletedWorkout(syncedTarget))
-        .catch(() => undefined);
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { syncCompletedWorkout } = require('@/lib/cloudSync');
+        await Promise.resolve(syncCompletedWorkout(syncedTarget)).catch(() => undefined);
+      } catch {
+        // Ignore
+      }
       return true;
     } catch {
       set({ error: 'Workout could not be updated.' });

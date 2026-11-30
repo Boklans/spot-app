@@ -107,8 +107,8 @@ type WorkoutSessionState = {
   completeCurrentSet: () => void;
   toggleSetCompletion: (exerciseIndex: number, setIndex: number) => void;
   setPersonalRecords: (personalRecords: PersonalRecord[]) => void;
-  updateCurrentSet: (values: { weight?: number; reps?: number; rir?: number | null }, propagate?: boolean) => void;
-  updateSet: (exerciseIndex: number, setIndex: number, values: { weight?: number; reps?: number; rir?: number | null }, propagate?: boolean) => void;
+  updateCurrentSet: (values: { weight?: number; reps?: number; rir?: number | null; setType?: SetType }, propagate?: boolean) => void;
+  updateSet: (exerciseIndex: number, setIndex: number, values: { weight?: number; reps?: number; rir?: number | null; setType?: SetType }, propagate?: boolean) => void;
   cycleSetType: (exerciseIndex: number, setIndex: number) => void;
   updateExerciseRest: (exerciseIndex: number, restSeconds: number, applyToAll?: boolean) => void;
   addRestTime: (seconds: number) => void;
@@ -561,7 +561,8 @@ export const useWorkoutSessionStore = create<WorkoutSessionState>((set) => ({
                     // Update target set (preserves completed and completedAt)
                     if (sIdx === setIndex) {
                       const updatedRir = values.rir === null ? undefined : values.rir !== undefined ? values.rir : workoutSet.rir;
-                      return { ...workoutSet, ...sanitizedValues, rir: updatedRir };
+                      const updatedSetType = values.setType !== undefined ? values.setType : workoutSet.setType;
+                      return { ...workoutSet, ...sanitizedValues, rir: updatedRir, setType: updatedSetType };
                     }
                     // Forward-propagate weight and reps ONLY to subsequent uncompleted sets of the same non-warmup type
                     if (
@@ -570,7 +571,7 @@ export const useWorkoutSessionStore = create<WorkoutSessionState>((set) => ({
                       !workoutSet.completed &&
                       (workoutSet.setType ?? 'normal') === targetSetType
                     ) {
-                      const { rir: _unusedRir, ...propagateValues } = sanitizedValues;
+                      const { rir: _unusedRir, setType: _unusedSetType, ...propagateValues } = sanitizedValues;
                       return { ...workoutSet, ...propagateValues };
                     }
                     return workoutSet;
@@ -1106,7 +1107,8 @@ export const useWorkoutSessionStore = create<WorkoutSessionState>((set) => ({
     set({ session: null, restEndsAt: null, restNextType: null });
     await clearPersistedActiveWorkout();
     try {
-      const notifMod = await import('@/lib/notificationService');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const notifMod = require('@/lib/notificationService');
       await notifMod.dismissActiveWorkoutNotification();
     } catch {
       // Safe fallback in offline/Node environments

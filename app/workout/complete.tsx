@@ -20,7 +20,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { inferEquipmentFromName, isAssistedExercise, recommendWeight } from '@/lib/adaptiveProgression';
 import { getExerciseImage } from '@/lib/exerciseImages';
 import { hapticLight, hapticMedium } from '@/lib/haptics';
-import { useI18n } from '@/lib/i18n';
+import { pluralUk, useI18n } from '@/lib/i18n';
 import { formatPersonalRecordLabel } from '@/lib/personalRecords';
 import { useWeightUnit } from '@/lib/weightUtils';
 import { useWorkoutHistoryStore } from '@/store/workoutHistoryStore';
@@ -263,7 +263,12 @@ export default function Complete() {
 
   const prsHeaderTitle =
     language === 'uk'
-      ? `${prs.length} ${prs.length === 1 ? 'ОСОБИСТИЙ РЕКОРД' : 'ОСОБИСТИХ РЕКОРДІВ'}`
+      ? `${prs.length} ${pluralUk(
+          prs.length,
+          'ОСОБИСТИЙ РЕКОРД',
+          'ОСОБИСТІ РЕКОРДИ',
+          'ОСОБИСТИХ РЕКОРДІВ'
+        )}`
       : `${prs.length} PERSONAL ${prs.length === 1 ? 'RECORD' : 'RECORDS'}`;
 
   return (

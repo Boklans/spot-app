@@ -148,7 +148,7 @@ export function GlobalRestCompletionWatcher() {
         // Only play chime/haptic if timer expired within the last 5 seconds (not stale background wake)
         if (diffMs > -5000) {
           hapticSuccess();
-          playRestCompleteSound();
+          void playRestCompleteSound().catch(() => undefined);
         }
         useWorkoutSessionStore.getState().skipRest();
         void cancelRestTimerNotification();

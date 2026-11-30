@@ -14,17 +14,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { cardElevation, useThemeColors, type ThemeColors } from '@/constants/colors';
 import { radii } from '@/constants/radii';
 import { fonts } from '@/constants/typography';
-import { AnatomyPreview } from '@/components/progress/AnatomyPreview';
 import { WorkoutEditorModal } from '@/components/program/WorkoutEditorModal';
 import { useWorkoutBarBottomInset } from '@/components/ui/Screen';
-import { useUserProfileStore } from '@/store/userProfileStore';
 import { findLatestExerciseSets, inferEquipmentFromName, recommendWeight } from '@/lib/adaptiveProgression';
 import { getExerciseImage } from '@/lib/exerciseImages';
 import { hapticLight, hapticMedium } from '@/lib/haptics';
-import { useI18n } from '@/lib/i18n';
+import {
+  formatDaysPerWeek,
+  formatExercisesCount,
+  formatSessionsCount,
+  useI18n,
+} from '@/lib/i18n';
 import { generateUUID } from '@/lib/programMigration';
 import { getNextAvailableWeekday, getWorkoutDayLabel } from '@/lib/programGenerator';
-import { formatWeight, useWeightUnit } from '@/lib/weightUtils';
+import { useWeightUnit } from '@/lib/weightUtils';
 import { getScheduledWorkout, useProgramProgressStore } from '@/store/programProgressStore';
 import { useProgramStore } from '@/store/programStore';
 import { useWorkoutHistoryStore } from '@/store/workoutHistoryStore';
@@ -48,7 +51,6 @@ export default function Program() {
   const deloadActive = useProgramStore((state) => state.deloadActive);
   const history = useWorkoutHistoryStore((state) => state.workouts);
   const progress = useProgramProgressStore((state) => state.progress);
-  const profileSex = useUserProfileStore((state) => state.profile.sex);
   const [editingWorkout, setEditingWorkout] = useState<UserWorkout | null>(null);
   const [onboarding, setOnboarding] = useState<OnboardingData | null>(null);
 
@@ -164,7 +166,7 @@ export default function Program() {
       <View style={styles.header}>
         <Text style={styles.title}>{t('yourProgram')}</Text>
         <Text style={styles.subtitle}>
-          {`${program.name}  ·  ${program.daysPerWeek} ${t('daysPerWeek')}  ·  ${program.workouts.length} ${t('sessions')}`}
+          {`${tw(program.name)}  ·  ${formatDaysPerWeek(program.daysPerWeek, language)}  ·  ${formatSessionsCount(program.workouts.length, language, true)}`}
         </Text>
       </View>
 
@@ -178,6 +180,7 @@ export default function Program() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            style={styles.splitScroll}
             contentContainerStyle={styles.splitChipRow}
           >
             {[
@@ -214,16 +217,17 @@ export default function Program() {
           {program.splitType === 'custom' && (
             <View style={styles.customProgramHeaderBanner}>
               <View style={styles.customProgramLeft}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.customProgramTitle}>
-                    {language === 'uk' ? 'Власний план тренувань' : 'Custom Routine'}
-                  </Text>
-                  <Text style={styles.customProgramSubtitle}>
-                    {language === 'uk'
-                      ? 'Налаштуйте дні та порядок вправ під себе'
-                      : 'Customize days and exercise order'}
-                  </Text>
-                </View>
+                <Ionicons
+                  name="construct-outline"
+                  size={16}
+                  color={colors.primaryText}
+                  style={{ marginRight: 9 }}
+                />
+                <Text style={styles.customProgramSubtitle} numberOfLines={2}>
+                  {language === 'uk'
+                    ? 'Налаштуйте дні та порядок вправ під себе'
+                    : 'Customize days and exercise order'}
+                </Text>
               </View>
               <Pressable
                 accessibilityRole="button"
@@ -242,12 +246,6 @@ export default function Program() {
         {program.workouts.map((workout, index) => {
           const isUpNext = workout.id === scheduledWorkout?.id;
           const musclesLine = workout.muscleGroups.map((m) => tm(m)).join(' · ');
-          const workoutAnatomyMuscles = Array.from(
-            new Set([
-              ...(workout.muscleGroups ?? []),
-              ...workout.exercises.map((e) => e.muscleGroup).filter(Boolean),
-            ])
-          );
 
           return (
             <View
@@ -284,20 +282,10 @@ export default function Program() {
                     </Text>
                   ) : null}
                   <Text style={styles.workoutMusclesText}>
-                    {workout.exercises.length} {t('exercises').toLowerCase()} · ~{workout.estimatedMinutes} {t('min')}
+                    {formatExercisesCount(workout.exercises.length, language)} · ~{workout.estimatedMinutes} {t('min')}
                   </Text>
                 </Pressable>
                 <View style={styles.cardActionsRight}>
-                  {isUpNext && workoutAnatomyMuscles.length > 0 ? (
-                    <View style={styles.miniAnatomyChip}>
-                      <AnatomyPreview
-                        muscles={workoutAnatomyMuscles}
-                        sex={profileSex}
-                        height={60}
-                        showBack={false}
-                      />
-                    </View>
-                  ) : null}
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Customize workout"
@@ -477,7 +465,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   splitSwitcherWrap: {
     marginBottom: 2,
   },
+  splitScroll: {
+    marginHorizontal: -20,
+  },
   splitChipRow: {
+    paddingHorizontal: 20,
     gap: 8,
   },
   splitChip: {
@@ -509,7 +501,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: colors.surface,
     borderRadius: radii.md,
-    padding: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
     marginTop: 12,
     gap: 12,
     ...cardElevation(colors),
@@ -519,18 +512,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     flex: 1,
   },
-  customProgramTitle: {
-    fontFamily: fonts.bold,
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.text,
-  },
   customProgramSubtitle: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    fontWeight: '400',
+    fontFamily: fonts.medium,
+    flex: 1,
+    fontSize: 12.5,
+    fontWeight: '500',
     color: colors.secondary,
-    marginTop: 2,
   },
   openBuilderBtn: {
     backgroundColor: colors.elevated,

@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SpotImage } from '@/components/ui/SpotImage';
-import { AnatomyPreview } from '@/components/progress/AnatomyPreview';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { SlidingSegmentedControl } from '@/components/ui/SlidingSegmentedControl';
 import { ExerciseNoteModal } from '@/components/workout/ExerciseNoteModal';
@@ -171,19 +170,6 @@ export function ExerciseDetailModal({
     });
   }, [bestPerformance, exerciseName, profile.weightKg, profile.sex]);
 
-  const anatomyMuscles = useMemo(() => {
-    const tokens = new Set<string>();
-    const combined = `${muscleGroup || ''} ${details.primaryMusclesEn || ''}`.toLowerCase();
-    if (muscleGroup) tokens.add(muscleGroup);
-    if (combined.includes('chest') || combined.includes('pectoral') || combined.includes('pec')) tokens.add('Chest');
-    if (combined.includes('back') || combined.includes('lat') || combined.includes('rhomboid') || combined.includes('trap')) tokens.add('Back');
-    if (combined.includes('shoulder') || combined.includes('delt')) tokens.add('Shoulders');
-    if (combined.includes('bicep') || combined.includes('tricep') || combined.includes('arm') || combined.includes('brachialis')) tokens.add('Arms');
-    if (combined.includes('quad') || combined.includes('hamstring') || combined.includes('glute') || combined.includes('calv') || combined.includes('leg')) tokens.add('Legs');
-    if (combined.includes('core') || combined.includes('abs') || combined.includes('oblique')) tokens.add('Core');
-    return Array.from(tokens);
-  }, [muscleGroup, details.primaryMusclesEn]);
-
   const physioAccent = colors.isDark ? '#34D399' : '#0F766E';
   const physioBg = colors.isDark ? 'rgba(52, 211, 153, 0.08)' : 'rgba(15, 118, 110, 0.06)';
   const physioBorder = colors.isDark ? 'rgba(52, 211, 153, 0.28)' : 'rgba(15, 118, 110, 0.22)';
@@ -258,27 +244,13 @@ export function ExerciseDetailModal({
       >
         {activeTab === 'guide' ? (
           <>
-            {/* 1. Compact Split Hero Visual: 3D Exercise Render + Target Anatomy (P2-08) */}
-            <View style={styles.heroRow}>
-              <View style={styles.heroImageCard}>
-                <SpotImage
-                  source={getExerciseImage(exerciseName, customImageUri)}
-                  style={styles.heroImage}
-                  resizeMode="cover"
-                />
-              </View>
-
-              <View style={styles.heroAnatomyCard}>
-                <Text style={styles.heroAnatomyLabel}>
-                  {isUk ? 'АНАТОМІЯ' : 'TARGET'}
-                </Text>
-                <AnatomyPreview
-                  muscles={anatomyMuscles}
-                  sex={profile.sex}
-                  height={108}
-                  showBack
-                />
-              </View>
+            {/* 1. Full-Width 3D Exercise Hero Render */}
+            <View style={styles.heroImageCard}>
+              <SpotImage
+                source={getExerciseImage(exerciseName, customImageUri)}
+                style={styles.heroImage}
+                resizeMode="cover"
+              />
             </View>
 
             {/* 2. Personal Setup Note (Editable inline — P2-08) */}
@@ -667,42 +639,20 @@ const createStyles = (colors: ThemeColors) =>
     scrollContent: {
       paddingHorizontal: 20,
       paddingTop: 14,
-      paddingBottom: 24,
+      paddingBottom: 36,
       gap: 12,
     },
-    heroRow: {
-      flexDirection: 'row',
-      gap: 10,
-      height: 174,
-    },
     heroImageCard: {
-      flex: 1.2,
-      borderRadius: radii.md,
-      backgroundColor: colors.surface,
+      width: '100%',
+      height: 208,
+      borderRadius: radii.lg,
+      backgroundColor: colors.isDark ? '#0B0E11' : colors.surface,
       overflow: 'hidden',
       ...cardElevation(colors),
     },
     heroImage: {
       width: '100%',
       height: '100%',
-    },
-    heroAnatomyCard: {
-      flex: 1,
-      borderRadius: radii.md,
-      backgroundColor: colors.surface,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingVertical: 8,
-      paddingHorizontal: 4,
-      gap: 4,
-      ...cardElevation(colors),
-    },
-    heroAnatomyLabel: {
-      fontFamily: fonts.bold,
-      fontSize: 9.5,
-      fontWeight: '700',
-      letterSpacing: 1.1,
-      color: colors.muted,
     },
     sectionCard: {
       backgroundColor: colors.surface,

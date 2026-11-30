@@ -585,7 +585,7 @@ const uk: Record<TranslationKey, string> = {
   fillTarget: 'Ціль',
 
   // Common UI
-  cancel: 'Cancel',
+  cancel: 'Скасувати',
   save: 'Зберегти',
   done: 'Готово',
   navBack: 'Назад',
@@ -827,6 +827,14 @@ export function translateExercise(name?: string, lang: AppLanguage = 'en'): stri
 }
 
 const UKRAINIAN_WORKOUTS: Record<string, string> = {
+  'upper / lower split': 'Спліт Верх / Низ',
+  'upper/lower split': 'Спліт Верх / Низ',
+  'upper / lower': 'Верх / Низ',
+  'full body split': 'Програма Фулбоді',
+  'full body program': 'Програма Фулбоді',
+  'push / pull / legs split': 'Спліт Жим / Тяга / Ноги',
+  'push / pull / legs': 'Жим / Тяга / Ноги',
+  'custom program': 'Власна програма',
   'full body a': 'Фулбоді A',
   'full body b': 'Фулбоді B',
   'full body c': 'Фулбоді C',
@@ -935,6 +943,48 @@ export function translateEquipment(equipment?: string, lang: AppLanguage = 'en')
   if (lower === 'bands' || lower === 'band') return isUk ? 'Резинка' : 'Bands';
   if (lower === 'full_gym' || lower === 'gym') return isUk ? 'Зал' : 'Full Gym';
   return equipment;
+}
+
+export function pluralUk(count: number, one: string, few: string, many: string): string {
+  const abs = Math.abs(Math.trunc(count));
+  const mod10 = abs % 10;
+  const mod100 = abs % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+  return many;
+}
+
+export function formatExercisesCount(count: number, lang: AppLanguage = 'en'): string {
+  if (lang === 'uk') {
+    return `${count} ${pluralUk(count, 'вправа', 'вправи', 'вправ')}`;
+  }
+  return `${count} ${count === 1 ? 'exercise' : 'exercises'}`;
+}
+
+export function formatSetsCount(count: number, lang: AppLanguage = 'en'): string {
+  if (lang === 'uk') {
+    return `${count} ${pluralUk(count, 'сет', 'сети', 'сетів')}`;
+  }
+  return `${count} ${count === 1 ? 'set' : 'sets'}`;
+}
+
+export function formatDaysPerWeek(days: number, lang: AppLanguage = 'en'): string {
+  if (lang === 'uk') {
+    return `${days} ${pluralUk(days, 'день', 'дні', 'днів')} / тиждень`;
+  }
+  return `${days} ${days === 1 ? 'day' : 'days'} / week`;
+}
+
+export function formatSessionsCount(
+  count: number,
+  lang: AppLanguage = 'en',
+  uppercase = false
+): string {
+  const text =
+    lang === 'uk'
+      ? `${count} ${pluralUk(count, 'сесія', 'сесії', 'сесій')}`
+      : `${count} ${count === 1 ? 'session' : 'sessions'}`;
+  return uppercase ? text.toUpperCase() : text;
 }
 
 export function useI18n() {

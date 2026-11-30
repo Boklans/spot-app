@@ -75,9 +75,9 @@ export const useCustomExercisesStore = create<CustomExercisesState>((set, get) =
     set({ customExercises: updated });
     try {
       await AsyncStorage.setItem(CUSTOM_EXERCISES_STORAGE_KEY, JSON.stringify(updated));
-      await import('@/lib/cloudSync')
-        .then(({ recordDeletedCustomExercise }) => recordDeletedCustomExercise(id))
-        .catch(() => undefined);
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { recordDeletedCustomExercise } = require('@/lib/cloudSync');
+      await Promise.resolve(recordDeletedCustomExercise(id)).catch(() => undefined);
     } catch {
       // Ignore
     }

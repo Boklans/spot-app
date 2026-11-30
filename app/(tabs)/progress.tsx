@@ -517,12 +517,14 @@ export default function Progress() {
       {/* Top-Level Promoted Toggle: Analytics | History (N) */}
       <SlidingSegmentedControl<ProgressSectionMode>
         variant="pill"
+        accent
         value={sectionMode}
         onChange={(nextMode) => {
           setPeriodDropdownOpen(false);
           setSectionMode(nextMode);
+          router.setParams({ view: nextMode });
         }}
-        style={{ marginHorizontal: 20, marginBottom: 8 }}
+        style={{ marginHorizontal: 20, marginBottom: 10 }}
         options={[
           { key: 'analytics', label: t('analytics') },
           {
@@ -898,7 +900,7 @@ export default function Progress() {
                   </View>
                 </Pressable>
 
-                {/* Quick Muscle Groups Preview Card */}
+                {/* Quick Muscle Map & Recovery Preview Card */}
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => {
@@ -909,24 +911,63 @@ export default function Progress() {
                   style={styles.previewSectionCard}
                 >
                   <View style={styles.previewSectionHeader}>
-                    <Text style={styles.previewSectionTitle}>
-                      {language === 'uk' ? 'Обʼєм по групах мʼязів' : 'Muscle Progress'}
-                    </Text>
-                    <Ionicons name="chevron-forward" size={16} color="#6C7685" />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={styles.previewSectionTitle}>
+                        {language === 'uk'
+                          ? 'Карта мʼязів та відновлення'
+                          : 'Muscle Map & Recovery'}
+                      </Text>
+                      <Text
+                        style={{
+                          fontFamily: fonts.medium,
+                          fontSize: 12,
+                          color: colors.secondary,
+                        }}
+                      >
+                        {language === 'uk'
+                          ? 'Навантаження за 7 днів і готовність мʼязів'
+                          : '7-day muscle load & recovery readiness'}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 4,
+                        backgroundColor: colors.primaryMuted,
+                        paddingHorizontal: 9,
+                        paddingVertical: 5,
+                        borderRadius: radii.pill,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontFamily: fonts.bold,
+                          fontSize: 11.5,
+                          color: colors.primaryText,
+                        }}
+                      >
+                        {language === 'uk' ? 'Відкрити' : 'Open'}
+                      </Text>
+                      <Ionicons name="chevron-forward" size={13} color={colors.primaryText} />
+                    </View>
                   </View>
                   <View style={styles.muscleMiniBars}>
                     {displayMuscles
                       .slice()
                       .sort((a, b) => b.volume - a.volume)
                       .slice(0, 3)
-                      .map((m) => (
-                        <View key={m.name} style={styles.muscleMiniRow}>
-                          <Text style={styles.muscleMiniName}>{tm(m.name)}</Text>
-                          <Text style={styles.muscleMiniVal}>
-                            {formatVolume(m.volume)}
-                          </Text>
-                        </View>
-                      ))}
+                      .map((m) => {
+                        const readiness = muscleRecoveryStats[m.name]?.recoveryPercent ?? 100;
+                        return (
+                          <View key={m.name} style={styles.muscleMiniRow}>
+                            <Text style={styles.muscleMiniName}>{tm(m.name)}</Text>
+                            <Text style={styles.muscleMiniVal}>
+                              {readiness}% {language === 'uk' ? 'відн.' : 'rec.'} · {formatVolume(m.volume)}
+                            </Text>
+                          </View>
+                        );
+                      })}
                   </View>
                 </Pressable>
               </>

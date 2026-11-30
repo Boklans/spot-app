@@ -235,7 +235,7 @@ export function ActiveExerciseCard({
           <Ionicons name="chevron-forward" size={12} color={colors.muted} />
         </Pressable>
 
-        {canToggleSuperset && (
+        {canToggleSuperset && !supersetBadge && (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Toggle superset"
@@ -244,26 +244,15 @@ export function ActiveExerciseCard({
               hapticMedium();
               onToggleSuperset();
             }}
-            style={[styles.metaChip, Boolean(supersetBadge) && styles.supersetChipActive]}
+            style={styles.metaChip}
           >
             <Ionicons
               name="link-outline"
               size={13}
-              color={supersetBadge ? colors.superset : colors.secondary}
+              color={colors.secondary}
             />
-            <Text
-              style={[
-                styles.metaChipText,
-                Boolean(supersetBadge) && { color: colors.superset, fontFamily: fonts.bold },
-              ]}
-            >
-              {supersetBadge
-                ? isUk
-                  ? `Суперсет ${supersetBadge}`
-                  : `Superset ${supersetBadge}`
-                : isUk
-                  ? 'Суперсет'
-                  : 'Superset'}
+            <Text style={styles.metaChipText}>
+              {isUk ? '+ Суперсет' : '+ Superset'}
             </Text>
           </Pressable>
         )}
@@ -516,7 +505,7 @@ export function ActiveExerciseCard({
                     </View>
                   ) : isCurrentRow ? (
                     <View style={styles.checkActiveBox}>
-                      <Ionicons name="checkmark" size={17} color={colors.primaryText} />
+                      <Ionicons name="checkmark" size={16} color={colors.secondary} />
                     </View>
                   ) : (
                     <View style={styles.checkIdleBox}>
@@ -567,12 +556,14 @@ export function ActiveExerciseCard({
           )}
         </View>
 
-        <Text style={styles.legendText}>
+        <Text numberOfLines={1} style={styles.legendText}>
+          {isUk ? '№ сету: ' : 'Tap #: '}
           <Text style={{ color: colors.warmup, fontFamily: fonts.monoBold }}>W</Text>
-          {' · '}
+          {isUk ? ' розм · ' : ' warm · '}
           <Text style={{ color: colors.superset, fontFamily: fonts.monoBold }}>D</Text>
-          {' · '}
+          {isUk ? ' дроп · ' : ' drop · '}
           <Text style={{ color: colors.failure, fontFamily: fonts.monoBold }}>F</Text>
+          {isUk ? ' відм' : ' fail'}
         </Text>
       </View>
     </View>
@@ -906,9 +897,9 @@ const createStyles = (colors: ThemeColors) =>
       width: 34,
       height: 34,
       borderRadius: 10,
-      backgroundColor: colors.primaryMuted,
-      borderWidth: 1,
-      borderColor: colors.accentLine,
+      backgroundColor: colors.isDark ? '#1E232A' : colors.surface,
+      borderWidth: 1.5,
+      borderColor: colors.isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(15, 23, 42, 0.22)',
       alignItems: 'center',
       justifyContent: 'center',
     },

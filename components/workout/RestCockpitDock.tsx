@@ -71,18 +71,21 @@ export function RestCockpitDock({
     <View style={[styles.dockWrap, { paddingBottom: Math.max(10, insets.bottom + 6) }]}>
       <View style={styles.dockCard}>
         <View style={styles.topRow}>
-          <View style={styles.leftMeta}>
-            <View style={styles.cryoDot} />
-            <Text style={styles.restKicker}>
-              {isUk ? 'ВІДПОЧИНОК' : 'REST TIMER'}
-            </Text>
+          <View style={styles.leftTimerBlock}>
+            <View style={styles.leftMeta}>
+              <View style={styles.cryoDot} />
+              <Text numberOfLines={1} style={styles.restKicker}>
+                {isUk ? 'ВІДПОЧИНОК' : 'REST TIMER'}
+              </Text>
+            </View>
+            <RestTimerCountdown restEndsAt={restEndsAt} style={styles.timerDigits} />
           </View>
 
           <View style={styles.controlsRow}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Subtract 15 seconds"
-              hitSlop={8}
+              hitSlop={6}
               onPress={() => {
                 hapticLight();
                 onAdjustRest(-15);
@@ -92,12 +95,10 @@ export function RestCockpitDock({
               <Text style={styles.deltaPillText}>{isUk ? '-15с' : '-15s'}</Text>
             </Pressable>
 
-            <RestTimerCountdown restEndsAt={restEndsAt} style={styles.timerDigits} />
-
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Add 15 seconds"
-              hitSlop={8}
+              hitSlop={6}
               onPress={() => {
                 hapticLight();
                 onAdjustRest(15);
@@ -106,22 +107,22 @@ export function RestCockpitDock({
             >
               <Text style={styles.deltaPillText}>{isUk ? '+15с' : '+15s'}</Text>
             </Pressable>
-          </View>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={isUk ? 'Пропустити відпочинок' : 'Skip rest'}
-            hitSlop={8}
-            onPress={() => {
-              hapticMedium();
-              onSkipRest();
-            }}
-            style={({ pressed }) => [styles.skipBtn, pressed && { opacity: 0.8 }]}
-          >
-            <Text style={styles.skipBtnText}>
-              {isUk ? 'Пропустити' : 'Skip'}
-            </Text>
-          </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isUk ? 'Пропустити відпочинок' : 'Skip rest'}
+              hitSlop={6}
+              onPress={() => {
+                hapticMedium();
+                onSkipRest();
+              }}
+              style={({ pressed }) => [styles.skipBtn, pressed && { opacity: 0.8 }]}
+            >
+              <Text numberOfLines={1} style={styles.skipBtnText}>
+                {isUk ? 'Пропустити' : 'Skip'}
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
         <View
@@ -169,34 +170,38 @@ const createStyles = (colors: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: 8,
+      gap: 10,
+    },
+    leftTimerBlock: {
+      gap: 2,
     },
     leftMeta: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 6,
+      gap: 5,
     },
     cryoDot: {
-      width: 7,
-      height: 7,
-      borderRadius: 3.5,
+      width: 6,
+      height: 6,
+      borderRadius: 3,
       backgroundColor: colors.restAccent,
     },
     restKicker: {
       fontFamily: fonts.bold,
-      fontSize: 10.5,
-      letterSpacing: 0.8,
+      fontSize: 9.5,
+      letterSpacing: 0.7,
       color: colors.restAccent,
       includeFontPadding: false,
     },
     controlsRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 8,
+      gap: 6,
+      flexShrink: 0,
     },
     deltaPill: {
       paddingHorizontal: 9,
-      height: 32,
+      height: 34,
       borderRadius: radii.xs + 2,
       backgroundColor: colors.elevated,
       borderWidth: 1,
@@ -216,7 +221,6 @@ const createStyles = (colors: ThemeColors) =>
       lineHeight: 26,
       color: colors.restAccent,
       minWidth: 64,
-      textAlign: 'center',
       fontVariant: ['tabular-nums'],
       includeFontPadding: false,
     },
@@ -224,8 +228,8 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.restAccentMuted,
       borderWidth: 1,
       borderColor: colors.restAccent,
-      paddingHorizontal: 11,
-      height: 32,
+      paddingHorizontal: 12,
+      height: 34,
       borderRadius: radii.xs + 2,
       alignItems: 'center',
       justifyContent: 'center',

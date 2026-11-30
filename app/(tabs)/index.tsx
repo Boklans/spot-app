@@ -5,7 +5,6 @@ import { Alert, Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, T
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/Button';
 import { SpotCoachCard } from '@/components/home/SpotCoachCard';
-import { AnatomyPreview } from '@/components/progress/AnatomyPreview';
 import { Screen } from '@/components/ui/Screen';
 import { HomeSkeleton } from '@/components/ui/Skeleton';
 import { cardElevation, useThemeColors, type ThemeColors } from '@/constants/colors';
@@ -16,7 +15,7 @@ import { generateCoachInsight } from '@/lib/coachEngine';
 import { hapticLight, hapticMedium } from '@/lib/haptics';
 import { countWorkoutsThisWeek, getStartOfWeek } from '@/lib/progressCalculator';
 import { findLatestExerciseSets, inferEquipmentFromName, recommendWeight } from '@/lib/adaptiveProgression';
-import { useI18n } from '@/lib/i18n';
+import { formatExercisesCount, pluralUk, useI18n } from '@/lib/i18n';
 import { useWeightUnit } from '@/lib/weightUtils';
 import { getScheduledWorkout, useProgramProgressStore } from '@/store/programProgressStore';
 import { useProgramStore } from '@/store/programStore';
@@ -26,7 +25,7 @@ import { getSessionProgress, getSessionSummary, useWorkoutSessionStore } from '@
 import { loadOnboarding } from '@/store/workoutStore';
 
 export default function Home() {
-  const { t, tm, te, tw, language } = useI18n();
+  const { t, tm, td, te, tw, language } = useI18n();
   const colors = useThemeColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const reducedMotion = useReducedMotion();
@@ -202,7 +201,10 @@ export default function Home() {
       routineName: activeSession.workoutName,
       totalExercises,
       completedExercises,
-      progressText: `${completedExercises} / ${totalExercises} ${t('exercises').toLowerCase()}`,
+      progressText:
+        language === 'uk'
+          ? `${completedExercises} / ${totalExercises} ${pluralUk(totalExercises, 'вправа', 'вправи', 'вправ')}`
+          : `${completedExercises} / ${totalExercises} ${totalExercises === 1 ? 'exercise' : 'exercises'}`,
       percent,
       completedSets: sessionProgress.completedSets,
       totalSets: sessionProgress.totalSets,
@@ -213,7 +215,7 @@ export default function Home() {
       targetWeight: currentSet?.weight ?? 0,
       targetReps: currentSet?.targetReps ?? '8-12',
     };
-  }, [activeSession, t]);
+  }, [activeSession, language]);
 
   const completedSummaryData = useMemo(() => {
     if (isSessionCompletedToday && activeSession) {
@@ -486,7 +488,7 @@ export default function Home() {
                   <View style={styles.heroMetaBadge}>
                     <Ionicons name="barbell-outline" size={12} color={colors.secondary} />
                     <Text style={styles.heroMetaText}>
-                      {nextWorkout.exercises.length} {t('exercises').toLowerCase()}
+                      {formatExercisesCount(nextWorkout.exercises.length, language)}
                     </Text>
                   </View>
                   <View style={styles.heroMetaBadge}>
@@ -496,15 +498,6 @@ export default function Home() {
                     </Text>
                   </View>
                 </View>
-              </View>
-
-              <View style={styles.heroAnatomyWrap}>
-                <AnatomyPreview
-                  muscles={targetAnatomyMuscles}
-                  sex={profile.sex}
-                  height={98}
-                  showBack
-                />
               </View>
             </Pressable>
 
@@ -623,7 +616,12 @@ export default function Home() {
             <Text style={styles.workoutName}>{tw(inProgressData.routineName)}</Text>
 
             <Text style={styles.workoutMuscles}>
-              {inProgressData.progressText}  ·  {inProgressData.completedSets} / {inProgressData.totalSets} {t('sets').toLowerCase()}
+              {inProgressData.progressText}  ·  {inProgressData.completedSets} / {inProgressData.totalSets}{' '}
+              {language === 'uk'
+                ? pluralUk(inProgressData.totalSets, 'сет', 'сети', 'сетів')
+                : inProgressData.totalSets === 1
+                  ? 'set'
+                  : 'sets'}
             </Text>
 
             {/* Progress Bar Track (60fps native driver) */}
@@ -765,14 +763,22 @@ export default function Home() {
                 <Text style={styles.completedStatVal}>
                   {completedSummaryData.exerciseCount}
                 </Text>
-                <Text style={styles.completedStatLbl}>{t('exercises')}</Text>
+                <Text style={styles.completedStatLbl}>
+                  {language === 'uk'
+                    ? pluralUk(completedSummaryData.exerciseCount, 'Вправа', 'Вправи', 'Вправ')
+                    : t('exercises')}
+                </Text>
               </View>
               <View style={styles.statDivider} />
               <View style={styles.completedStatItem}>
                 <Text style={styles.completedStatVal}>
                   {completedSummaryData.completedSets}
                 </Text>
-                <Text style={styles.completedStatLbl}>{t('sets')}</Text>
+                <Text style={styles.completedStatLbl}>
+                  {language === 'uk'
+                    ? pluralUk(completedSummaryData.completedSets, 'Сет', 'Сети', 'Сетів')
+                    : t('sets')}
+                </Text>
               </View>
             </View>
           </View>
@@ -793,7 +799,7 @@ export default function Home() {
             {t('viewSummary')}
           </Button>
 
-          {/* NEXT UP Card with Mini Target Anatomy */}
+          {/* NEXT UP Card */}
           {nextWorkout && (
             <Pressable
               accessibilityRole="button"
@@ -809,7 +815,11 @@ export default function Home() {
                   {language === 'uk' ? 'ДАЛІ ЗА ПЛАНОМ' : 'NEXT UP'}
                 </Text>
                 <Text style={styles.nextUpDayText}>
-                  {nextWorkout.dayLabel || (language === 'uk' ? 'За розкладом' : 'Scheduled')}
+                  {nextWorkout.dayLabel
+                    ? td(nextWorkout.dayLabel)
+                    : language === 'uk'
+                      ? 'За розкладом'
+                      : 'Scheduled'}
                 </Text>
               </View>
 
@@ -823,17 +833,8 @@ export default function Home() {
                   </View>
 
                   <Text numberOfLines={2} style={styles.nextUpMuscles}>
-                    {displayMuscles}  ·  {nextWorkout.exercises.length} {t('exercises').toLowerCase()}  ·  ~{nextWorkout.estimatedMinutes} {t('min')}
+                    {displayMuscles}  ·  {formatExercisesCount(nextWorkout.exercises.length, language)}  ·  ~{nextWorkout.estimatedMinutes} {t('min')}
                   </Text>
-                </View>
-
-                <View style={styles.heroAnatomyWrap}>
-                  <AnatomyPreview
-                    muscles={targetAnatomyMuscles}
-                    sex={profile.sex}
-                    height={72}
-                    showBack
-                  />
                 </View>
               </View>
             </Pressable>

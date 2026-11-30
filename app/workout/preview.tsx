@@ -16,14 +16,12 @@ import {
 import { SpotImage } from '@/components/ui/SpotImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
-import { AnatomyPreview } from '@/components/progress/AnatomyPreview';
 import { cardElevation, useThemeColors, type ThemeColors } from '@/constants/colors';
 import { radii } from '@/constants/radii';
 import { fonts } from '@/constants/typography';
-import { useUserProfileStore } from '@/store/userProfileStore';
 import { getExerciseImage } from '@/lib/exerciseImages';
 import { hapticImpact, hapticLight, hapticMedium, hapticSuccess } from '@/lib/haptics';
-import { useI18n } from '@/lib/i18n';
+import { formatExercisesCount, formatSetsCount, useI18n } from '@/lib/i18n';
 import {
   calibrateInitialWeight,
   getExerciseAlternatives,
@@ -57,7 +55,6 @@ export default function WorkoutPreview() {
   const program = useProgramStore((state) => state.program);
   const deloadActive = useProgramStore((state) => state.deloadActive);
   const history = useWorkoutHistoryStore((state) => state.workouts);
-  const profileSex = useUserProfileStore((state) => state.profile.sex);
 
   const updateUserProgram = useProgramStore((state) => state.updateUserProgram);
   const [onboarding, setOnboarding] = useState<OnboardingData | null>(null);
@@ -367,7 +364,7 @@ export default function WorkoutPreview() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Workout Hero Card with Target Anatomy */}
+        {/* Workout Hero Card */}
         <View style={styles.titleSection}>
           <View style={styles.heroSplit}>
             <View style={{ flex: 1, gap: 6 }}>
@@ -377,12 +374,12 @@ export default function WorkoutPreview() {
               <View style={styles.readinessRow}>
                 <View style={styles.metaChip}>
                   <Text style={styles.readinessPercentText}>
-                    {workout.exercises.length} {t('exercises').toLowerCase()}
+                    {formatExercisesCount(workout.exercises.length, language)}
                   </Text>
                 </View>
                 <View style={styles.metaChip}>
                   <Text style={styles.readinessPercentText}>
-                    {totalSets} {t('sets').toLowerCase()}
+                    {formatSetsCount(totalSets, language)}
                   </Text>
                 </View>
                 <View style={styles.metaChip}>
@@ -391,20 +388,6 @@ export default function WorkoutPreview() {
                   </Text>
                 </View>
               </View>
-            </View>
-
-            <View style={styles.previewAnatomyBox}>
-              <AnatomyPreview
-                muscles={Array.from(
-                  new Set([
-                    ...(workout.muscleGroups ?? []),
-                    ...workout.exercises.map((e) => e.muscleGroup).filter(Boolean),
-                  ])
-                )}
-                sex={profileSex}
-                height={96}
-                showBack
-              />
             </View>
           </View>
         </View>

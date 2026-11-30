@@ -196,7 +196,8 @@ export async function saveOnboarding(data: OnboardingPatch) {
   await AsyncStorage.setItem(KEY, JSON.stringify(next));
 
   try {
-    const { useUserProfileStore } = await import('./userProfileStore');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { useUserProfileStore } = require('./userProfileStore');
     const profileUpdates: Record<string, unknown> = {};
     if (data.name) profileUpdates.name = data.name.trim().slice(0, 20);
     if (typeof data.age === 'number' && data.age >= 12) profileUpdates.age = data.age;

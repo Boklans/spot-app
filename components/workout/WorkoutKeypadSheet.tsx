@@ -15,6 +15,7 @@ import { hapticLight, hapticMedium, hapticSuccess } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
 import type { EquipmentId } from '@/lib/programGenerator';
 import { resolveSavedSetWeightKg } from '@/lib/weightUtils';
+import type { SetType } from '@/types/workout';
 
 export interface WorkoutKeypadSheetProps {
   visible: boolean;
@@ -27,14 +28,15 @@ export interface WorkoutKeypadSheetProps {
   initialWeightKg: number;
   initialReps: number;
   initialRir?: number;
+  initialSetType?: SetType;
   unitLabel: string;
   unit: 'kg' | 'lbs';
   fromKg: (val: number) => number;
   initialFocusField?: 'weight' | 'reps';
   onClose: () => void;
-  onSave: (values: { weight: number; reps: number; rir?: number | null }) => void;
+  onSave: (values: { weight: number; reps: number; rir?: number | null; setType?: SetType }) => void;
   /** Optional 1-tap "Log Set ✓" action that updates values AND marks the set completed */
-  onSaveAndComplete?: (values: { weight: number; reps: number; rir?: number | null }) => void;
+  onSaveAndComplete?: (values: { weight: number; reps: number; rir?: number | null; setType?: SetType }) => void;
 }
 
 function getSmartWeightSteppers(
@@ -85,6 +87,7 @@ export function WorkoutKeypadSheet({
   initialWeightKg,
   initialReps,
   initialRir,
+  initialSetType,
   unitLabel,
   unit,
   fromKg,
@@ -116,6 +119,7 @@ export function WorkoutKeypadSheet({
   const [weightText, setWeightText] = useState('0');
   const [repsText, setRepsText] = useState('8');
   const [selectedRir, setSelectedRir] = useState<number | null>(initialRir ?? null);
+  const [selectedSetType, setSelectedSetType] = useState<SetType>(initialSetType ?? 'normal');
   const [showPlateCalc, setShowPlateCalc] = useState(false);
 
   const weightDirtyRef = useRef(false);
@@ -130,10 +134,11 @@ export function WorkoutKeypadSheet({
       setWeightText(roundedDisplay > 0 ? String(roundedDisplay) : '0');
       setRepsText(String(Math.max(1, initialReps ?? 8)));
       setSelectedRir(initialRir ?? null);
+      setSelectedSetType(initialSetType ?? 'normal');
       setFocusedField(initialFocusField);
       setShowPlateCalc(false);
     }
-  }, [visible, initialWeightKg, initialReps, initialRir, fromKg, initialFocusField]);
+  }, [visible, initialWeightKg, initialReps, initialRir, initialSetType, fromKg, initialFocusField]);
 
   const parsedDisplayWeight = useMemo(() => {
     const n = parseFloat(weightText.replace(',', '.'));
@@ -235,6 +240,7 @@ export function WorkoutKeypadSheet({
       weight: safeKg,
       reps: safeReps,
       rir: selectedRir,
+      ...(initialSetType !== undefined ? { setType: selectedSetType } : {}),
     };
   };
 
@@ -405,7 +411,56 @@ export function WorkoutKeypadSheet({
           ))}
         </View>
 
-        {/* 5. Inline RIR (Reps in Reserve) Strip */}
+        {/* 5. Set Type Selector (when supported) + Inline RIR Strip */}
+        {initialSetType !== undefined && (
+          <View style={styles.rirRow}>
+            <Text style={styles.rirLabel}>{isUk ? 'ТИП' : 'TYPE'}</Text>
+            <View style={styles.rirPillsWrap}>
+              {(
+                [
+                  { val: 'normal' as SetType, label: isUk ? 'Робочий' : 'Working', accent: colors.activeChipBg },
+                  { val: 'warmup' as SetType, label: isUk ? 'W Розм.' : 'W Warm', accent: colors.warmup },
+                  { val: 'dropset' as SetType, label: isUk ? 'D Дроп' : 'D Drop', accent: colors.superset },
+                  { val: 'failure' as SetType, label: isUk ? 'F Відм.' : 'F Fail', accent: colors.failure },
+                ] as const
+              ).map((item) => {
+                const active = selectedSetType === item.val;
+                const isSpecial = item.val !== 'normal';
+                return (
+                  <Pressable
+                    key={item.val}
+                    accessibilityRole="button"
+                    onPress={() => {
+                      hapticLight();
+                      setSelectedSetType(item.val);
+                    }}
+                    style={[
+                      styles.rirPill,
+                      active &&
+                        (isSpecial
+                          ? { borderColor: item.accent, backgroundColor: colors.elevated }
+                          : styles.rirPillActive),
+                    ]}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.rirPillText,
+                        active &&
+                          (isSpecial
+                            ? { fontFamily: fonts.bold, color: item.accent }
+                            : styles.rirPillTextActive),
+                      ]}
+                    >
+                      {item.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
         <View style={styles.rirRow}>
           <Text style={styles.rirLabel}>RIR</Text>
           <View style={styles.rirPillsWrap}>

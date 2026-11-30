@@ -474,7 +474,7 @@ export default function Active() {
   const applySavedSetValues = (
     exerciseIndex: number,
     setIndex: number,
-    values: { weight: number; reps: number; rir?: number | null }
+    values: { weight: number; reps: number; rir?: number | null; setType?: import('@/types/workout').SetType }
   ) => {
     const editedSet = session.exercises[exerciseIndex]?.sets[setIndex];
     const shouldPropagate =
@@ -486,7 +486,12 @@ export default function Active() {
       .updateSet(exerciseIndex, setIndex, values, shouldPropagate);
   };
 
-  const handleSaveEditedSet = (values: { weight: number; reps: number; rir?: number | null }) => {
+  const handleSaveEditedSet = (values: {
+    weight: number;
+    reps: number;
+    rir?: number | null;
+    setType?: import('@/types/workout').SetType;
+  }) => {
     if (!editingTarget) return;
     applySavedSetValues(editingTarget.exerciseIndex, editingTarget.setIndex, values);
     setEditingTarget(null);
@@ -496,6 +501,7 @@ export default function Active() {
     weight: number;
     reps: number;
     rir?: number | null;
+    setType?: import('@/types/workout').SetType;
   }) => {
     if (!editingTarget) return;
     const { exerciseIndex, setIndex } = editingTarget;
@@ -884,6 +890,7 @@ export default function Active() {
           initialWeightKg={targetSetForEditing.weight}
           initialReps={targetSetForEditing.reps}
           initialRir={targetSetForEditing.rir}
+          initialSetType={targetSetForEditing.setType ?? 'normal'}
           unitLabel={unitLabel}
           unit={unit}
           fromKg={fromKg}

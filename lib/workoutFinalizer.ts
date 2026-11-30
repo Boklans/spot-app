@@ -74,9 +74,9 @@ export async function finalizeWorkoutSession(session: WorkoutSession): Promise<C
       syncCompletedWorkout(snapshot).catch(() => undefined);
 
       try {
-        import('@/lib/notificationService')
-          .then(({ scheduleWorkoutDayReminders }) => scheduleWorkoutDayReminders())
-          .catch(() => undefined);
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { scheduleWorkoutDayReminders } = require('@/lib/notificationService');
+        void Promise.resolve(scheduleWorkoutDayReminders()).catch(() => undefined);
       } catch {}
 
       return snapshot;

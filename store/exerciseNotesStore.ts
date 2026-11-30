@@ -83,9 +83,9 @@ export const useExerciseNotesStore = create<ExerciseNotesState>((set, get) => ({
     try {
       await AsyncStorage.setItem(EXERCISE_NOTES_STORAGE_KEY, JSON.stringify(current));
       if (trimmed.length === 0) {
-        await import('@/lib/cloudSync')
-          .then(({ recordDeletedExerciseNote }) => recordDeletedExerciseNote(key))
-          .catch(() => undefined);
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { recordDeletedExerciseNote } = require('@/lib/cloudSync');
+        await Promise.resolve(recordDeletedExerciseNote(key)).catch(() => undefined);
       }
     } catch {
       // Ignore storage write errors

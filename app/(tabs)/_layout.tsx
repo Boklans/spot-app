@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Animated, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,11 +15,13 @@ function AnimatedTabIcon({
   size,
   color,
   focused,
+  activePillColor,
 }: {
   name: keyof typeof Ionicons.glyphMap;
   size: number;
   color: string;
   focused: boolean;
+  activePillColor: string;
 }) {
   const reducedMotion = useReducedMotion();
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -40,8 +42,20 @@ function AnimatedTabIcon({
   }, [focused, reducedMotion, scaleAnim]);
 
   return (
-    <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-      <Ionicons name={name} size={size} color={color} />
+    <Animated.View
+      style={[
+        {
+          width: 46,
+          height: 28,
+          borderRadius: 14,
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: [{ scale: scaleAnim }],
+        },
+        focused && { backgroundColor: activePillColor },
+      ]}
+    >
+      <Ionicons name={name} size={21} color={color} />
     </Animated.View>
   );
 }
@@ -50,22 +64,22 @@ export default function TabsLayout() {
   const colors = useThemeColors();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
-  const bottomPad =
+
+  const islandBottom =
     Platform.OS === 'ios'
-      ? Math.max(insets.bottom - 6, 22)
+      ? Math.max(insets.bottom - 6, 12)
       : Platform.OS === 'android'
-        ? Math.max(insets.bottom, 10)
-        : 8;
-  const tabBarHeight =
-    Platform.OS === 'ios'
-      ? 58 + bottomPad
-      : Platform.OS === 'android'
-        ? 56 + bottomPad
-        : 66;
+        ? Math.max(insets.bottom + 8, 12)
+        : 12;
+  const islandHeight = 64;
+  const activePillColor = colors.isDark
+    ? 'rgba(200, 255, 61, 0.14)'
+    : 'rgba(21, 128, 61, 0.10)';
 
   return (
-    <View style={{ flex: 1, position: 'relative' }}>
+    <View style={{ flex: 1, position: 'relative', backgroundColor: colors.background }}>
       <Tabs
+        safeAreaInsets={{ bottom: 0 }}
         screenListeners={{
           tabPress: () => {
             hapticLight();
@@ -73,25 +87,46 @@ export default function TabsLayout() {
         }}
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: colors.isDark ? colors.primary : colors.text,
+          tabBarActiveTintColor: colors.isDark ? colors.primary : colors.primaryText,
           tabBarInactiveTintColor: colors.muted,
           tabBarStyle: {
-            backgroundColor: colors.surface,
+            position: 'absolute',
+            left: 16,
+            right: 16,
+            bottom: islandBottom,
+            height: islandHeight,
+            borderRadius: 32,
+            backgroundColor: colors.isDark ? '#161A21' : '#FFFFFF',
             borderTopWidth: 1,
-            borderTopColor: colors.border,
-            elevation: 0,
-            height: tabBarHeight,
-            paddingTop: Platform.OS === 'web' ? 4 : 8,
-            paddingBottom: bottomPad,
+            borderWidth: 1,
+            borderColor: colors.isDark
+              ? 'rgba(255, 255, 255, 0.10)'
+              : 'rgba(15, 23, 42, 0.09)',
+            borderTopColor: colors.isDark
+              ? 'rgba(255, 255, 255, 0.10)'
+              : 'rgba(15, 23, 42, 0.09)',
+            paddingTop: 6,
+            paddingBottom: 7,
+            paddingHorizontal: 8,
+            shadowColor: '#000000',
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: colors.isDark ? 0.48 : 0.12,
+            shadowRadius: 20,
+            elevation: 14,
           },
           tabBarItemStyle: {
-            paddingVertical: Platform.OS === 'web' ? 2 : 0,
+            paddingVertical: 0,
+            justifyContent: 'center',
+            alignItems: 'center',
           },
-          tabBarIconStyle: Platform.OS === 'web' ? { height: 22 } : undefined,
+          tabBarIconStyle: {
+            width: 48,
+            height: 28,
+          },
           tabBarLabelStyle: {
             fontFamily: fonts.semiBold,
-            fontSize: 11,
-            lineHeight: 14,
+            fontSize: 10.5,
+            lineHeight: 13,
             marginTop: 2,
           },
         }}
@@ -106,6 +141,7 @@ export default function TabsLayout() {
                 size={size}
                 color={color as string}
                 focused={focused}
+                activePillColor={activePillColor}
               />
             ),
           }}
@@ -120,12 +156,19 @@ export default function TabsLayout() {
                 size={size}
                 color={color as string}
                 focused={focused}
+                activePillColor={activePillColor}
               />
             ),
           }}
         />
         <Tabs.Screen
           name="progress"
+          listeners={{
+            tabPress: (e) => {
+              e.preventDefault();
+              router.navigate({ pathname: '/(tabs)/progress', params: { view: 'analytics' } });
+            },
+          }}
           options={{
             title: t('tabAnalytics'),
             tabBarIcon: ({ color, size, focused }) => (
@@ -134,6 +177,7 @@ export default function TabsLayout() {
                 size={size}
                 color={color as string}
                 focused={focused}
+                activePillColor={activePillColor}
               />
             ),
           }}
@@ -148,20 +192,21 @@ export default function TabsLayout() {
                 size={size}
                 color={color as string}
                 focused={focused}
+                activePillColor={activePillColor}
               />
             ),
           }}
         />
       </Tabs>
 
-      {/* Global Floating Workout Mini-Player & Live Rest Timer across all tabs */}
+      {/* Global Floating Workout Mini-Player & Live Rest Timer above Floating Island */}
       <View
         pointerEvents="box-none"
         style={{
           position: 'absolute',
           left: 0,
           right: 0,
-          bottom: tabBarHeight,
+          bottom: islandBottom + islandHeight + 6,
           zIndex: 60,
         }}
       >

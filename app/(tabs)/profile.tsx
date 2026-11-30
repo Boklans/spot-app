@@ -33,7 +33,7 @@ import { radii } from '@/constants/radii';
 import { fonts } from '@/constants/typography';
 import { getSyncStatus, subscribeSyncStatus, syncUp, wipeAllCloudUserData, type SyncStatus } from '@/lib/cloudSync';
 import { hapticLight, hapticMedium, hapticSuccess } from '@/lib/haptics';
-import { useI18n } from '@/lib/i18n';
+import { formatSessionsCount, pluralUk, useI18n } from '@/lib/i18n';
 import { requestNotificationPermissions } from '@/lib/notificationService';
 import { countWorkoutsThisWeek } from '@/lib/progressCalculator';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -561,8 +561,8 @@ export default function Profile() {
                 </Text>
                 <Text style={styles.quickHubSub}>
                   {isUk
-                    ? `${workouts.length} сесій · Тоді vs Зараз`
-                    : `${workouts.length} ${workouts.length === 1 ? 'session' : 'sessions'} · Compare`}
+                    ? `${formatSessionsCount(workouts.length, 'uk')} · Тоді vs Зараз`
+                    : `${formatSessionsCount(workouts.length, 'en')} · Compare`}
                 </Text>
               </View>
             </Pressable>
@@ -586,7 +586,14 @@ export default function Profile() {
                   {isUk ? 'Мої нотатки' : 'Exercise Notes'}
                 </Text>
                 <Text style={styles.quickHubSub}>
-                  {isUk ? `${notesCount} збережених підказок` : `${notesCount} saved cues`}
+                  {isUk
+                    ? `${notesCount} ${pluralUk(
+                        notesCount,
+                        'збережена підказка',
+                        'збережені підказки',
+                        'збережених підказок'
+                      )}`
+                    : `${notesCount} saved ${notesCount === 1 ? 'cue' : 'cues'}`}
                 </Text>
               </View>
             </Pressable>

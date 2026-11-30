@@ -87,9 +87,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       if (data.session?.user?.id) {
         useSubscriptionStore.getState().syncUser(data.session.user.id);
-        import('@/lib/cloudSync')
-          .then(({ syncDown }) => syncDown())
-          .catch(() => undefined);
+        try {
+          // eslint-disable-next-line @typescript-eslint/no-require-imports
+          const { syncDown } = require('@/lib/cloudSync');
+          void Promise.resolve(syncDown()).catch(() => undefined);
+        } catch {
+          // Ignore
+        }
       }
 
       // Listen to auth state changes
@@ -189,7 +193,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (isSupabaseConfigured()) {
         await supabase.auth.signOut().catch(() => undefined);
       }
-      const { clearLocalDataOnSignOut } = await import('@/lib/cloudSync');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { clearLocalDataOnSignOut } = require('@/lib/cloudSync');
       await clearLocalDataOnSignOut();
       useSubscriptionStore.getState().syncUser(null);
       set({ user: null, session: null, loading: false, error: null });

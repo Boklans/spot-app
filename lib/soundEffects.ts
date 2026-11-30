@@ -1,4 +1,5 @@
-import { Platform } from 'react-native';
+import { Image, Platform } from 'react-native';
+import { requireOptionalNativeModule } from 'expo-modules-core';
 import { useUserProfileStore } from '@/store/userProfileStore';
 
 /**
@@ -58,7 +59,13 @@ function playWebChime() {
 
 async function playNativeChime() {
   try {
-    const expoAudio = await import('expo-audio');
+    // Guard before touching expo-audio so older Dev Clients or Expo Go runtimes without ExpoAudio never crash
+    if (!requireOptionalNativeModule('ExpoAudio')) {
+      return;
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const expoAudio = require('expo-audio');
     if (!nativeAudioConfigured && typeof expoAudio.setAudioModeAsync === 'function') {
       await expoAudio
         .setAudioModeAsync({
@@ -73,7 +80,9 @@ async function playNativeChime() {
     if (!nativeAudioPlayer && typeof expoAudio.createAudioPlayer === 'function') {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const chimeAsset = require('@/assets/sounds/rest-complete.wav');
-      nativeAudioPlayer = expoAudio.createAudioPlayer(chimeAsset);
+      const resolved = Image.resolveAssetSource(chimeAsset);
+      const source = resolved?.uri ? { uri: resolved.uri } : chimeAsset;
+      nativeAudioPlayer = expoAudio.createAudioPlayer(source);
     }
 
     if (nativeAudioPlayer) {
@@ -85,7 +94,7 @@ async function playNativeChime() {
       }
     }
   } catch {
-    // Graceful fallback: haptics still fire even if native audio module isn't linked (e.g. older dev client)
+    // Graceful fallback: haptics still fire even if native audio module isn't linked or runtime is reloading
   }
 }
 
