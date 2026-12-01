@@ -21,7 +21,7 @@ interface CollapsedExerciseRowProps {
  * Compact 56pt collapsed exercise row for completed or upcoming exercises
  * in the Vertical Multi-Exercise Active Workout Sheet.
  */
-export function CollapsedExerciseRow({
+export const CollapsedExerciseRow = React.memo(function CollapsedExerciseRow({
   exercise,
   exerciseIndex,
   displayName,
@@ -94,7 +94,7 @@ export function CollapsedExerciseRow({
       )}
     </Pressable>
   );
-}
+});
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({

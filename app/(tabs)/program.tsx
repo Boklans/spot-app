@@ -55,10 +55,34 @@ export default function Program() {
   const [onboarding, setOnboarding] = useState<OnboardingData | null>(null);
 
   const syncProgramAndOnboarding = useCallback(() => {
-    useProgramStore.getState().getOrLoadProgram();
-    useWorkoutHistoryStore.getState().loadHistory();
-    loadOnboarding().then((data) => setOnboarding(data));
+    if (!useProgramStore.getState().hydrated) {
+      void useProgramStore.getState().getOrLoadProgram();
+    }
+    if (!useWorkoutHistoryStore.getState().hydrated) {
+      void useWorkoutHistoryStore.getState().loadHistory();
+    }
+    loadOnboarding().then((data) => setOnboarding((prev) => (prev ? prev : data)));
   }, []);
+
+  const effectiveWeightMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const w of program.workouts) {
+      for (const exercise of w.exercises) {
+        const key = `${w.id}:${exercise.id || exercise.name}`;
+        const equipment = (exercise as any).equipment || inferEquipmentFromName(exercise.name);
+        const exWithEquip = { ...exercise, equipment } as any;
+        const prevSets = findLatestExerciseSets(history, exWithEquip);
+        const rec = recommendWeight(exWithEquip, prevSets, { deloadActive });
+        map[key] =
+          rec.source === 'history'
+            ? rec.recommendedWeight
+            : typeof exercise.recommendedWeight === 'number' && exercise.recommendedWeight > 0
+              ? exercise.recommendedWeight
+              : rec.recommendedWeight;
+      }
+    }
+    return map;
+  }, [program.workouts, history, deloadActive]);
 
   useEffect(() => {
     syncProgramAndOnboarding();
@@ -327,15 +351,10 @@ export default function Program() {
               >
                 {workout.exercises.map((exercise, exIndex) => {
                   const supersetLabel = getSupersetBadgeLabel(workout.exercises, exIndex);
-                  const equipment = (exercise as any).equipment || inferEquipmentFromName(exercise.name);
-                  const exWithEquip = { ...exercise, equipment } as any;
-                  const prevSets = findLatestExerciseSets(history, exWithEquip);
-                  const rec = recommendWeight(exWithEquip, prevSets, { deloadActive });
-                  const effectiveWeight = rec.source === 'history'
-                    ? rec.recommendedWeight
-                    : (typeof exercise.recommendedWeight === 'number' && exercise.recommendedWeight > 0
-                      ? exercise.recommendedWeight
-                      : rec.recommendedWeight);
+                  const effectiveWeight =
+                    effectiveWeightMap[`${workout.id}:${exercise.id || exercise.name}`] ??
+                    exercise.recommendedWeight ??
+                    0;
 
                   return (
                     <View key={`${exercise.name}-${exIndex}`} style={styles.exerciseRow}>

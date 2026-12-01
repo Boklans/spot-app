@@ -48,7 +48,7 @@ interface ActiveExerciseCardProps {
  * - JetBrains Mono tabular weight & rep pills (opens docked WorkoutKeypadSheet)
  * - 44x44pt right-edge [✓] completion button
  */
-export function ActiveExerciseCard({
+export const ActiveExerciseCard = React.memo(function ActiveExerciseCard({
   exercise,
   exerciseIndex,
   totalExercises,
@@ -568,7 +568,7 @@ export function ActiveExerciseCard({
       </View>
     </View>
   );
-}
+});
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({

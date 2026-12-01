@@ -87,6 +87,7 @@ export default function TabsLayout() {
         }}
         screenOptions={{
           headerShown: false,
+          freezeOnBlur: true,
           tabBarActiveTintColor: colors.isDark ? colors.primary : colors.primaryText,
           tabBarInactiveTintColor: colors.muted,
           tabBarStyle: {

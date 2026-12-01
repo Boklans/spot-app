@@ -131,11 +131,15 @@ export default function Progress() {
     ]).start();
   }, [activeTab, period, reducedMotion, tabFadeAnim, tabSlideAnim]);
 
-  // Reload history and bodyweight entries whenever Analytics tab gains focus
+  // Hydrate history and bodyweight entries only if not yet in memory (prevents tab-switch AsyncStorage hitch)
   useFocusEffect(
     useCallback(() => {
-      loadHistory();
-      loadBodyWeightHistory();
+      if (!useWorkoutHistoryStore.getState().hydrated) {
+        void loadHistory();
+      }
+      if (!useBodyWeightStore.getState().hydrated) {
+        void loadBodyWeightHistory();
+      }
     }, [loadHistory, loadBodyWeightHistory])
   );
 

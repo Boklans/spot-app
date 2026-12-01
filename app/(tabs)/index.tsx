@@ -54,10 +54,9 @@ export default function Home() {
   const progressAnim = useRef(new Animated.Value(0)).current;
   const [progressTrackWidth, setProgressTrackWidth] = useState(0);
 
-  // Focus synchronization (skips redundant AsyncStorage re-reads once stores are hydrated — P2-04)
+  // Focus synchronization (skips redundant AsyncStorage re-reads & re-renders once stores are hydrated)
   useFocusEffect(
     useCallback(() => {
-      setFocusKey((k) => k + 1);
       if (!name) {
         loadOnboarding().then((data) => {
           if (data?.name) setName(data.name);
